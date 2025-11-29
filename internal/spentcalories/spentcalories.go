@@ -26,9 +26,15 @@ func parseTraining(data string) (int, string, time.Duration, error) {
 	if err != nil {
 		return 0, "", 0, err
 	}
+	if steps <= 0 {
+		return 0, "", 0, fmt.Errorf("количество шагов равно 0")
+	}
 	durationActive, err := time.ParseDuration(slice[2])
 	if err != nil {
 		return 0, "", 0, err
+	}
+	if durationActive <= 0 {
+		return 0, "", 0, fmt.Errorf("продолжительность активности равна 0")
 	}
 	return steps, slice[1], durationActive, nil
 }
@@ -59,15 +65,15 @@ func TrainingInfo(data string, weight, height float64) (string, error) {
 		}
 		dist := distance(steps, height)
 		averageSpeed := meanSpeed(steps, height, durationActive)
-		return fmt.Sprintf("Тип тренировки: %s\nДлительность: %.2f ч.\nДистанция: %.2f км.\nСкорость: %.2f км/ч\nСожгли калорий: %.2f", viewActive, durationActive.Hours(), dist, averageSpeed, calories), nil
+		return fmt.Sprintf("Тип тренировки: %s\nДлительность: %.2f ч.\nДистанция: %.2f км.\nСкорость: %.2f км/ч\nСожгли калорий: %.2f\n", viewActive, durationActive.Hours(), dist, averageSpeed, calories), nil
 	case "Ходьба":
-		calories, err := RunningSpentCalories(steps, weight, height, durationActive)
+		calories, err := WalkingSpentCalories(steps, weight, height, durationActive)
 		if err != nil {
 			return "", err
 		}
 		dist := distance(steps, height)
 		averageSpeed := meanSpeed(steps, height, durationActive)
-		return fmt.Sprintf("Тип тренировки: %s\nДлительность: %.2f ч.\nДистанция: %.2f км.\nСкорость: %.2f км/ч\nСожгли калорий: %.2f", viewActive, durationActive.Hours(), dist, averageSpeed, calories), nil
+		return fmt.Sprintf("Тип тренировки: %s\nДлительность: %.2f ч.\nДистанция: %.2f км.\nСкорость: %.2f км/ч\nСожгли калорий: %.2f\n", viewActive, durationActive.Hours(), dist, averageSpeed, calories), nil
 	default:
 		return "", fmt.Errorf("неизвестный тип тренировки")
 	}
